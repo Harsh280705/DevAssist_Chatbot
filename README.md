@@ -1,89 +1,87 @@
 # DevAssist Chatbot
 
-Programming-only AI assistant with RAG, WebSocket streaming, and Nginx reverse proxy.
+DevAssist is a programming-focused AI chatbot that helps developers understand code, debug problems, and answer technical questions. It uses Retrieval-Augmented Generation (RAG) to provide context-aware answers from uploaded documents.
 
-## Stack
-- Frontend: Vue 3 + Vite + TailwindCSS
-- Backend: FastAPI + Uvicorn (Python 3.11)
-- AI: Groq Cloud API (default model `openai/gpt-oss-120b`)
-- RAG: sentence-transformers/all-MiniLM-L6-v2 + FAISS (persisted locally)
-- Proxy: Nginx
+## Features
 
-## SRS model note
-The SRS references Llama 3 70B / Mixtral 8x7B. Those identifiers are deprecated/enterprise-only on Groq's current tiers, so the default is `openai/gpt-oss-120b`. Override via `GROQ_MODEL` in `.env`.
+- AI-powered programming assistance using Groq.
+- Real-time responses through WebSocket streaming.
+- Document upload and question answering (PDF, TXT, Markdown).
+- RAG using Sentence Transformers and FAISS.
+- Persistent chat history and uploaded-document metadata using SQLite.
+- Nginx reverse proxy support.
 
-## Prerequisites
+## Tech Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | Vue 3, Vite, TailwindCSS |
+| Backend | FastAPI, Python 3.11 |
+| AI Model | Groq (`openai/gpt-oss-120b`) |
+| Embeddings | Sentence Transformers |
+| Vector Database | FAISS |
+| Database | SQLite |
+| Reverse Proxy | Nginx |
+
+## Getting Started
+
+### Prerequisites
+
 - Python 3.11+
 - Node.js 18+
-- Nginx (Windows binary) for reverse-proxy testing
+- Groq API key
 
-## Backend setup
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Harsh280705/DevAssist_Chatbot.git
+cd DevAssist_Chatbot
+```
+
+### 2. Configure the Backend
+
 ```bash
 cd backend
 python -m venv venv
-venv\Scripts\pip install -r requirements.txt
-copy ..\.env.example .env
-# edit .env and set GROQ_API_KEY
-venv\Scripts\uvicorn main:app --host 127.0.0.1 --port 8000
+venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-## Frontend dev
+Create a `.env` file in the project root using `.env.example` and add your Groq API key:
+
+```env
+GROQ_API_KEY=your_groq_api_key
+```
+
+Start the backend:
+
+```bash
+uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+### 3. Start the Frontend
+
+Open a second terminal:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Dev server: http://localhost:5173 (proxies to backend at :8000 via VITE_API_BASE).
 
-## Production build
+Open **http://localhost:5173** in your browser.
+
+## Production Build
+
+To build the frontend:
+
 ```bash
 cd frontend
 npm run build
 ```
-Output: `frontend/dist`.
 
-## Nginx (Windows)
-1. Download nginx for Windows and extract (e.g. `C:\nginx`).
-2. Copy project `nginx.conf` to `C:\nginx\conf\nginx.conf` (back up original).
-3. Ensure `frontend/dist` is built.
-4. Test config: `nginx.exe -t`
-5. Start: `start nginx` (or `nginx.exe`).
-6. Open http://localhost:8080
-7. Reload: `nginx.exe -s reload`
-8. Stop: `nginx.exe -s quit`
+The production files are generated in `frontend/dist`.
 
-Notes:
-- `client_max_body_size 6m` allows 5 MB uploads.
-- `/ws/chat` is proxied with WebSocket upgrade headers.
-- Frontend SPA fallback enabled.
+## License
 
-## Testing
-Backend:
-```bash
-cd backend
-venv\Scripts\pytest -q
-```
-Tests cover startup, uploads (pdf/txt/md), validation, size limit, chunking, embeddings, FAISS, retrieval, WebSocket streaming/disconnect, rate-limit handling.
-SQLite conversation/document metadata is stored in `backend/devassist.sqlite3`; uploaded files are stored in `backend/uploads/`, and FAISS data is stored in `backend/faiss.index` with metadata in `backend/faiss_meta.json`. Existing `conversations.json` and `documents.json` files are imported without being deleted.
-
-Frontend:
-```bash
-cd frontend
-npm run build
-```
-Manual UI checks: chat, streaming, markdown, highlighting, copy, upload, errors, responsive.
-
-## API
-- `GET /health`
-- `POST /upload` (multipart/form-data, field `file`)
-- `GET /documents`
-- `WS /ws/chat` (send `{"message": "..."}`, receive `{"token":..., "status":"streaming"}` then `{"status":"done"}`)
-
-## Persistence
-- Conversations, ordered messages, titles, pin state, and uploaded-document metadata are stored in SQLite.
-- Uploaded files and the FAISS index are kept under `backend/`; indexes are restored at startup and rebuilt from saved files when needed.
-- The frontend reloads conversation history and the uploaded-document list from the backend when opened.
-
-## Limitations
-- Groq requires a valid API key; tests that need it are skipped/not run without credentials.
-- Nginx must be installed separately (not bundled).
+No license has been specified yet.
