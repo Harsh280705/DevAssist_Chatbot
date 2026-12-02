@@ -70,12 +70,3 @@ npm run dev
 ```
 
 Open **http://localhost:5173** in your browser.
-
-## Production Build
-
-To build the frontend:
-
-```bash
-cd frontend
-npm run build
-```
