@@ -1,0 +1,48 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Python
+**/venv/
+**/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+**/node_modules/
+frontend/dist/
+
+# Local data and generated indexes
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+backend/uploads/
+backend/conversations.json
+backend/documents.json
+backend/faiss.index
+backend/faiss_meta.json
+
+# Logs, caches, and temporary files
+*.log
+logs/
+.cache/
+*.tmp
+*.temp
+*.bak
+*~
+backend/tmp_*.py
+backend/temp_backup.py
+
+# Downloaded executables and IDE-specific settings
+*.exe
+**/.idea/
+**/.vscode/settings.json
+**/.vscode/launch.json
+**/.vscode/tasks.json
+*.code-workspace
