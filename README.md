@@ -79,9 +79,3 @@ To build the frontend:
 cd frontend
 npm run build
 ```
-
-The production files are generated in `frontend/dist`.
-
-## License
-
-No license has been specified yet.
